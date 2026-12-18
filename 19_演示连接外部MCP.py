@@ -13,7 +13,7 @@ from modelconfig import model
 # 连接本地 MCP Server传入 Path 对象自动启动对应的子进程，并使用 stdio 进行通信
 # 定义一个异步主函数
 # async def main():
-#     async with MCPAdapter(      #MCPAdapter 是一个类，负责将 MCP 服务端提供的能力适配到 LangChain 中。
+#     async with MCPAdapter(      #MCPAdapter 是一个实现了异步上下文管理器的类，负责将 MCP 服务端提供的能力适配到 LangChain 中。
 #         "https://docs.langchain.com/mcp"
 #     ) as adapter:       #异步上下文管理器，管理的是MCP客户端的连接资源
 #
@@ -46,14 +46,15 @@ config = {
     }
 }
 async def main():
+    # MCPAdapter的上下文管理器管理的是连接的生命周期，而不是获取到的工具对象的生命周期。
+    # MCPAdapter获取的并不是远程工具函数的源代码，而是一个具有远程调用能力的工具封装对象。
     async with MCPAdapter(config) as adapter:
-
         tools = await adapter.list_tools()
-        # Agent的工具调用应该在async with 的作用域内完成，确保调用工具时 MCP 连接仍然可用。
-        agent = create_agent(
-            model=model,
-            tools=tools
-        )
+    #退出async with后，agent如果配置里了服务端的工具，依旧可以使用
+    agent = create_agent(
+        model=model,
+        tools=tools
+    )
 
 if __name__ == "__main__":
     asyncio.run(main())

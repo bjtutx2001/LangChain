@@ -1,3 +1,20 @@
+"""
+通过 create_agent() 创建的 Agent，本质上是一个基于 LangGraph 构建的有状态工作流。
+因此，调用 Agent 时，传入的不是单纯的消息列表，而是一个包含消息的状态字典State。
+常见的传给智能体的对象有以下几种形式：
+1、只传messages对象：
+    {
+    "messages": [
+        HumanMessage(content="介绍一下MCP")
+    ]
+2、使用字典形式的消息：
+    {
+    "messages": [
+        {"role": "user", "content": "介绍一下MCP"}
+    ]
+    }
+3、包含状态字典的任意字段的数据
+"""
 import asyncio
 import os
 from dotenv import load_dotenv
